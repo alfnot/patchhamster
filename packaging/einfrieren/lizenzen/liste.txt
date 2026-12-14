@@ -1,0 +1,72 @@
+# Which part each file of the frozen package belongs to, and the licence
+# texts that part needs - Aufgabe 679 (decision F-4 (a) on Bericht 678).
+# Read by bauen.sh after every build (awk) and held against the recipe by
+# tests/test_lizenzen_679.py.
+#
+# One line per rule:  platform;part;pattern;texts
+#   platform  linux, darwin or win32 - the package bauen.sh checks: linux
+#             dist/PatchHamster, darwin dist/PatchHamster.app, win32
+#             dist/PatchHamster.
+#   pattern   an extended regular expression (awk) on the path of a file
+#             relative to that package. The first line that matches takes
+#             the file. On win32 the path is lowered first, so its patterns
+#             are written in lower case.
+#   texts     paths relative to the package's data folder (linux and win32
+#             _internal, darwin Contents/Resources), separated by a space,
+#             `*` allowed; each one must be there and not empty. Or:
+#               -        the part needs no text of its own (the texts
+#                        themselves, the signature of the bundle);
+#               MELDUNG  a group that is only reported, not given texts
+#                        (the system libraries of the Linux test build -
+#                        Linux is no way the package is handed on);
+#               OFFEN    a text is due and not there yet: always a gap.
+# No `;` inside a field, no space inside a path.
+#
+# Where the texts come from (PatchHamster.spec, `_license_datas`):
+#   THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/  the collection beside this file
+#   THIRD-PARTY-LICENSES/supriya-midi/          its dist-info and the collection
+#   THIRD-PARTY-LICENSES/python-rtmidi/         its dist-info
+#   THIRD-PARTY-LICENSES/pyinstaller/           its dist-info (COPYING.txt)
+#   THIRD-PARTY-LICENSES/Python/                LICENSE.txt of the build's Python
+#   g1patchhamster-*.dist-info/licenses/        copy_metadata, as before
+
+# --- Linux: dist/PatchHamster, measured on the test build (Aufgabe 679) ---
+linux;Lizenztexte;^_internal/THIRD-PARTY-LICENSES/;-
+linux;Modulkatalog (Nomad, GPL-2.0-or-later);^_internal/g1patchhamster/data/modules\.xml$;g1patchhamster-*.dist-info/licenses/LICENSE
+linux;PatchHamster;^_internal/g1patchhamster(/|-[^/]+\.dist-info/);g1patchhamster-*.dist-info/licenses/LICENSE
+linux;pyinstaller;^PatchHamster$;THIRD-PARTY-LICENSES/pyinstaller/COPYING.txt
+linux;Python;^_internal/(base_library\.zip|libpython3\.[0-9]+\.so[.0-9]*|python3\.[0-9]+/lib-dynload/.+)$;THIRD-PARTY-LICENSES/Python/LICENSE.txt
+linux;Qt, PySide6, shiboken6;^_internal/(PySide6|shiboken6)/;THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/LGPL-3.0-only.txt THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/GPL-3.0-only.txt THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/GPL-2.0-only.txt
+linux;python-rtmidi mit RtMidi;^_internal/rtmidi/;THIRD-PARTY-LICENSES/python-rtmidi/LICENSE.md
+linux;Systembibliotheken;^_internal/[^/]+\.so[.0-9]*$;MELDUNG
+
+# --- macOS: dist/PatchHamster.app, after the 174 files of Aufgabe 670 ------
+darwin;Lizenztexte;^Contents/(Resources|Frameworks)/THIRD-PARTY-LICENSES/;-
+darwin;Signatur;(^|/)_CodeSignature/CodeResources$;-
+darwin;Modulkatalog (Nomad, GPL-2.0-or-later);^Contents/Resources/g1patchhamster/data/modules\.xml$;g1patchhamster-*.dist-info/licenses/LICENSE
+darwin;PatchHamster;^Contents/Resources/(g1patchhamster(/|-[^/]+\.dist-info/)|PatchHamster\.icns$);g1patchhamster-*.dist-info/licenses/LICENSE
+darwin;pyinstaller;^Contents/(MacOS/PatchHamster|Info\.plist)$;THIRD-PARTY-LICENSES/pyinstaller/COPYING.txt
+darwin;Python;^Contents/(Resources|Frameworks)/(base_library\.zip|libpython3\.[0-9]+\.dylib|Python|python3\.[0-9]+/lib-dynload/.+)$;THIRD-PARTY-LICENSES/Python/LICENSE.txt
+darwin;Qt, PySide6, shiboken6;^Contents/(Frameworks|Resources)/(PySide6|shiboken6)/;THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/LGPL-3.0-only.txt THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/GPL-3.0-only.txt THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/GPL-2.0-only.txt
+darwin;supriya-midi mit RtMidi, nanobind, robin_map;^Contents/(Frameworks|Resources)/supriya_midi/;THIRD-PARTY-LICENSES/supriya-midi/LICENSE THIRD-PARTY-LICENSES/supriya-midi/RtMidi-LICENSE THIRD-PARTY-LICENSES/supriya-midi/nanobind-LICENSE THIRD-PARTY-LICENSES/supriya-midi/robin_map-LICENSE
+
+# --- Windows: dist/PatchHamster - NOT BUILT, written after the Linux build -
+# and the wheels of Bericht 583; nothing below has ever run. The licences of
+# the Microsoft runtime are not read (Bericht 678, section 6, point 9).
+# Since Aufgabe 696 (decision D-96) the build leaves the runtime out and
+# bauen.sh stops at any DLL of it - the line "Microsoft-Laufzeit" stays OFFEN
+# and so is a gap as well. One exception (decision of 2026-11-17 on 696 F-2):
+# the renamed msvcp140 that the wheel of supriya-midi carries
+# (supriya_midi.libs/msvcp140-<hash>.dll, delvewheel) stays, as the wheel
+# brings it; it counts as part of supriya-midi and takes its texts. NOTE: it
+# is a DLL of Microsoft, handed on through supriya-midi; its own licence is
+# not in the package - a question for the expert's answer (Bericht 696).
+win32;Lizenztexte;^_internal/third-party-licenses/;-
+win32;supriya-midi: umbenannte msvcp140 (delvewheel);^_internal/supriya_midi\.libs/msvcp140-[0-9a-f]+\.dll$;THIRD-PARTY-LICENSES/supriya-midi/LICENSE THIRD-PARTY-LICENSES/supriya-midi/RtMidi-LICENSE THIRD-PARTY-LICENSES/supriya-midi/nanobind-LICENSE THIRD-PARTY-LICENSES/supriya-midi/robin_map-LICENSE
+win32;Modulkatalog (Nomad, GPL-2.0-or-later);^_internal/g1patchhamster/data/modules\.xml$;g1patchhamster-*.dist-info/licenses/LICENSE
+win32;PatchHamster;^_internal/g1patchhamster(/|-[^/]+\.dist-info/);g1patchhamster-*.dist-info/licenses/LICENSE
+win32;pyinstaller;^patchhamster\.exe$;THIRD-PARTY-LICENSES/pyinstaller/COPYING.txt
+win32;Microsoft-Laufzeit;^_internal/((supriya_midi\.libs/)?msvcp140[^/]*|vcruntime140(_1)?|ucrtbase|api-ms-win-[^/]*)\.dll$;OFFEN
+win32;Python;^_internal/(base_library\.zip|python3[0-9]*\.dll|[^/]+\.pyd|(libcrypto|libssl|libffi)-[^/]+\.dll|sqlite3\.dll)$;THIRD-PARTY-LICENSES/Python/LICENSE.txt
+win32;Qt, PySide6, shiboken6;^_internal/(pyside6|shiboken6)/;THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/LGPL-3.0-only.txt THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/GPL-3.0-only.txt THIRD-PARTY-LICENSES/Qt-PySide6-shiboken6/GPL-2.0-only.txt
+win32;supriya-midi mit RtMidi, nanobind, robin_map;^_internal/supriya_midi(\.libs)?/;THIRD-PARTY-LICENSES/supriya-midi/LICENSE THIRD-PARTY-LICENSES/supriya-midi/RtMidi-LICENSE THIRD-PARTY-LICENSES/supriya-midi/nanobind-LICENSE THIRD-PARTY-LICENSES/supriya-midi/robin_map-LICENSE

@@ -1,0 +1,94 @@
+[project]
+name = "g1patchhamster"
+version = "0.9.2"
+description = "Catalogue, search and preview a Clavia Nord Modular G1 patch archive"
+requires-python = ">=3.11"
+authors = [{ name = "Fredi Schild" }]
+# Lizenz als SPDX-Ausdruck nach PEP 639 (Entscheid E1 des Auftraggebers vom
+# 2026-09-21, Aufgabe 579). setuptools schreibt daraus `License-Expression`
+# in METADATA; LICENSE nimmt es von sich aus ins Rad (dist-info/licenses/),
+# gemessen in Bericht 579. Als Zeichenkette versteht setuptools `license`
+# erst ab 77 - darum die Untergrenze unter [build-system]. Die alte
+# Tabellenform `license = { text = "..." }` meldet setuptools ab 77 als
+# veraltet (Frist 2027-02-18).
+license = "GPL-3.0-only"
+# PySide6-Essentials statt des Metapakets PySide6 (Aufgabe 281, Entscheidung des
+# Auftraggebers vom 2026-09-18, Grundlage Abschnitt 163 und 165): das Metapaket
+# zieht ueber genau eine requires_dist-Zeile PySide6-Addons nach, die dieser
+# Baum an keiner gemessenen Stelle braucht.
+# Untergrenze 6.10, nicht 6.7: PySide6-Essentials gibt es fuer Python 3.14 erst
+# ab 6.10.1 - 6.10.0 und alle aelteren tragen `Requires-Python >=3.9,<3.14` und
+# werden von pip verworfen. Gemessen am 2026-09-18 mit
+# `pip index versions PySide6-Essentials` und
+# `pip install --dry-run 'PySide6-Essentials<6.10'` unter Python 3.14.7 /
+# pip 26.2.1; Rohausgabe in doku/messung-aufgabe281/a_fassungen.txt. Eine
+# niedrigere Untergrenze wuerde auf einem Rechner mit aelterem Python klaglos
+# eine deutlich aeltere Qt-Version installieren.
+# Obergrenze <7, weil Qt-Hauptversionswechsel erfahrungsgemaess brechende
+# Aenderungen bringen. Sie ist hier zusaetzlich unscharf: die Aufteilung
+# zwischen Essentials und Addons ist nur fuer 6.11.2 gemessen (165.7 Punkt 4),
+# und `<7` laesst jede spaetere 6.x zu.
+dependencies = ["PySide6-Essentials>=6.10,<7"]
+
+[project.optional-dependencies]
+# The MIDI layer A6 sits on (Aufgabe 75). Linux and unknown systems stay on
+# python-rtmidi: `!=` rather than `== 'linux'`, because `backend_api` gives an
+# unknown system ALSA and the markers have to say the same. On the Mac and
+# under Windows it is supriya-midi only, with no fallback to python-rtmidi
+# (F-6, Auftrag 244.7). supriya-midi stays pinned at 26.10b4 as long as R3 uses
+# `supriya_midi.rtmidi_ext` (Auftrag 244.6); another version needs a check of
+# its own, at the G1. Optional and not a hard dependency: Auftrag Abschnitt 8
+# requires indexing, classifying, searching and browsing to work on a machine
+# with no MIDI stack at all, so `midi/ports.py` imports it inside a function.
+midi = [
+    "python-rtmidi>=1.5; sys_platform != 'darwin' and sys_platform != 'win32'",
+    "supriya-midi==26.10b4; sys_platform == 'darwin' or sys_platform == 'win32'",
+]
+dev = [
+    "pytest>=8",
+    "python-rtmidi>=1.5; sys_platform != 'darwin' and sys_platform != 'win32'",
+    "supriya-midi==26.10b4; sys_platform == 'darwin' or sys_platform == 'win32'",
+]
+
+[project.scripts]
+# Fuer Benutzer nur noch das Fenster (Aufgabe 522, Entscheid E4 des
+# Auftraggebers): Starter und Menueeintrag von install.sh rufen es. Die
+# Werkzeuge unter cli/ bleiben und laufen ueber `python -m
+# g1patchhamster.cli.<modul>` - der Vorhoer-Diener schon immer so
+# (hardware/sysex_client.py), probelauf.sh seit dieser Aufgabe.
+g1patchhamster-gui = "g1patchhamster.cli.gui:main"
+
+[build-system]
+# Untergrenze 77 seit Aufgabe 579 (vorher 68), wegen `license` oben.
+# install.sh baut mit der Isolation von pip und holt setuptools von PyPI -
+# am 2026-10-30 die 84.2.1 -, ist also nicht betroffen. Ein Bau mit dem
+# setuptools einer Distribution (W7) braucht 77 oder neuer.
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"g1patchhamster.data" = ["*.xml", "*.json.gz"]
+# The theme's check-box tick. Qt loads it from disk at runtime, so if it is
+# missing from a built package the boxes render as red squares with nothing
+# in them - no error, just a wrong-looking window (see ui/theme.py).
+# Two entries, not one glob: setuptools does not recurse, so `assets/*.svg`
+# alone would have left the application icons out of every built package -
+# silently, exactly like the tick below.
+"g1patchhamster.ui" = ["assets/*.svg", "assets/icon/*"]
+
+[tool.pytest.ini_options]
+# `src` alongside `tests`, because `--doctest-modules` below only reaches
+# what is collected. Until Aufgabe 88 no doctest in this tree had ever
+# been executed (108.5): 47 examples, none of them checked, and a reader
+# had no way of telling that from looking at them.
+testpaths = ["tests", "src"]
+# The examples are the only place where the frames of `rejection_frame`,
+# `iam_answer_frame` and the two slot-focus messages stand written out
+# byte for byte. That makes them the cheapest guard this project has
+# against a silent change to a constant - but only while they run.
+addopts = ["--doctest-modules"]
+# Delete tmp_path dirs of passing tests right away: /tmp is tmpfs (RAM); leftover runs caused OOM kills of VSCodium on 2026-10-16.
+tmp_path_retention_policy = "failed"

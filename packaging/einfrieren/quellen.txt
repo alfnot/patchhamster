@@ -1,0 +1,18 @@
+# The source archives of Qt, PySide6 and shiboken6 for every release of the
+# ready-made packages (Aufgabe 739; D-307 with Bericht 736, F-1 (a) and
+# F-2 (a)). The Mac and the Windows package carry Qt 6.12.0 with
+# PySide6-Essentials and shiboken6 6.12.0 (packaging/einfrieren/ANLEITUNG.md);
+# shiboken6 has no archive of its own, it is in pyside-setup.
+#
+# Per archive: a line "# <address>", then the line for sha256sum -c
+# ("<SHA-256>  <file name>"). Address and SHA-256 are taken from the pages
+# "Details" of download.qt.io (Bericht 736, b-quellen-details-rohausgabe.txt);
+# no archive was downloaded for this list. sha256sum skips the lines with #.
+# How to fetch and check them: ANLEITUNG.md, "Source archives for a release".
+# tests/test_quellen_739.py holds the Qt version here to the one in
+# ANLEITUNG.md.
+#
+# https://download.qt.io/official_releases/qt/6.12/6.12.0/single/qt-everywhere-src-6.12.0.tar.xz
+98ff4f44bac6ec3e1e62ee2a4316ae0e3d15badb015d753cc0268a20db52f165  qt-everywhere-src-6.12.0.tar.xz
+# https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.12.0-src/pyside-setup-everywhere-src-6.12.0.tar.xz
+099c1a597cf33c1b000e11cf68a0b82d216fb802bf81726efc720394f10c7751  pyside-setup-everywhere-src-6.12.0.tar.xz
